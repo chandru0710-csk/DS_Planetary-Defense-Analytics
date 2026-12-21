@@ -109,18 +109,43 @@ with tab1:
     draw_waterfall(sv)
 
     st.subheader('Inference')
+    st.caption('SHAP compares this asteroid with an average asteroid in the training data. '
+               'It shows how much each value raised or lowered the PHA score. It is not a pass/fail check of the PHA rule.')
     order = np.argsort(-np.abs(sv.values))
     for n in order:
         name = pha_show.columns[n]
         value = pha_show.iloc[0, n]
         effect = sv.values[n]
-        if effect > 0:
-            st.write('- **' + name + ' = ' + str(round(value, 3)) + '** pushed the result **towards PHA** (SHAP +' + str(round(effect, 2)) + ')')
+        if abs(effect) < 0.5:
+            size = 'slightly'
+        elif abs(effect) < 2:
+            size = 'clearly'
         else:
-            st.write('- **' + name + ' = ' + str(round(value, 3)) + '** pushed the result **away from PHA** (SHAP ' + str(round(effect, 2)) + ')')
+            size = 'strongly'
+        if effect > 0:
+            st.write('- **' + name + ' = ' + str(round(value, 3)) + '** ' + size + ' **raised** the PHA score (SHAP +' + str(round(effect, 2)) + ')')
+        else:
+            st.write('- **' + name + ' = ' + str(round(value, 3)) + '** ' + size + ' **lowered** the PHA score (SHAP ' + str(round(effect, 2)) + ')')
+
+    # Check the inputs against the two physical PHA conditions
+    if q < 1.05:
+        q_check = 'passes (below about 1.05 AU, so the orbit can come near Earth)'
+    else:
+        q_check = 'fails (1.05 AU or more, so the orbit stays away from Earth)'
+    if H <= 22:
+        h_check = 'passes (22 or less, so it is large enough, roughly 140 m or bigger)'
+    else:
+        h_check = 'fails (above 22, so it is too small to count as hazardous)'
+    st.write('**Rule check:** perihelion q = ' + str(round(q, 3)) + ' AU ' + q_check + '; H = ' + str(H) + ' ' + h_check + '.')
+
     top = pha_show.columns[order[0]]
-    st.info('The biggest reason for this prediction is **' + top + '**. Perihelion q = ' + str(round(q, 3)) +
-            ' AU (PHAs need q below about 1.05 AU) and H = ' + str(H) + ' (PHAs need H of 22 or less).')
+    message = 'The biggest reason for this prediction is **' + top + '**.'
+    h_effect = sv.values[list(pha_show.columns).index('H')]
+    if pred == 1 and H <= 22 and h_effect < 0:
+        message = (message + ' H = ' + str(H) + ' passes the H rule but has a negative SHAP: real PHAs mostly have '
+                   'H between about 19 and 22, so the model sees this value as slightly less typical of a PHA. '
+                   'It only lowers the score a little.')
+    st.info(message)
 
 # Tab 2 - Diameter
 with tab2:

@@ -6,7 +6,22 @@ Machine learning on the NASA JPL Small-Body Database (958,524 asteroids). The pr
 2. **Predicts** asteroid diameter
 3. **Clusters** asteroids into orbital groups
 
+> **Note:** I wrote the code and then took help from an AI assistant to align the code and to write the descriptions.
+
 **Live app:** _add your Streamlit link here_
+
+## What the main columns mean
+
+| Column | Simple meaning |
+|---|---|
+| `a` | Average distance from the Sun in AU (Earth = 1, main belt about 2.7) |
+| `e` | How stretched the orbit is (0 = circle, close to 1 = long thin oval) |
+| `i` | Tilt of the orbit compared with Earth's orbit, in degrees |
+| `q` | Closest distance to the Sun, q = a(1 - e) |
+| `moid` | Closest distance between the asteroid's orbit and Earth's orbit, in AU |
+| `H` | Brightness. Smaller H = brighter = usually bigger |
+| `albedo` | How much sunlight the surface reflects (0 = black, 1 = mirror) |
+| `pha` | Potentially Hazardous Asteroid: moid <= 0.05 AU and H <= 22 |
 
 ## Cases completed
 
